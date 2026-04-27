@@ -62,4 +62,4 @@ class SquarePad(torch.nn.Module):
             torch.Tensor: Padded tensor.
 
         """
-        return self.__call__(tensor)
+        pass

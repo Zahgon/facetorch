@@ -37,9 +37,4 @@ class ImageSaver(BaseUtilizer):
         Returns:
             ImageData: ImageData object containing the same data as the input.
         """
-        if data.path_output is not None:
-            os.makedirs(os.path.dirname(data.path_output), exist_ok=True)
-            pil_image = torchvision.transforms.functional.to_pil_image(data.img)
-            pil_image.save(data.path_output)
-
-        return data
+        pass

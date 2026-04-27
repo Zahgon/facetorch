@@ -44,19 +44,7 @@ class Location:
         Returns:
             None
         """
-        height = self.y2 - self.y1
-        width = self.x2 - self.x1
-
-        if height > width:
-            diff = height - width
-            self.x1 = self.x1 - int(diff / 2)
-            self.x2 = self.x2 + int(diff / 2)
-        elif height < width:
-            diff = width - height
-            self.y1 = self.y1 - int(diff / 2)
-            self.y2 = self.y2 + int(diff / 2)
-        else:
-            pass
+        pass
 
     def expand(self, amount: float) -> None:
         """Expand the location while keeping the center.
@@ -68,17 +56,7 @@ class Location:
         Returns:
             None
         """
-        assert amount >= 0, "Amount must be greater than or equal to 0."
-        # if amount != 0:
-        #     self.x1 = self.x1 - amount
-        #     self.y1 = self.y1 - amount
-        #     self.x2 = self.x2 + amount
-        #     self.y2 = self.y2 + amount
-        if amount != 0.0:
-            self.x1 = self.x1 - int((self.x2 - self.x1) / 2 * amount)
-            self.y1 = self.y1 - int((self.y2 - self.y1) / 2 * amount)
-            self.x2 = self.x2 + int((self.x2 - self.x1) / 2 * amount)
-            self.y2 = self.y2 + int((self.y2 - self.y1) / 2 * amount)
+        pass
 
 
 @dataclass
@@ -179,50 +157,38 @@ class ImageData:
             None
 
         """
-        j = 0
-        for i in range(face_offset, face_offset + len(preds_list)):
-            self.faces[i].preds[predictor_name] = preds_list[j]
-            j += 1
+        pass
 
     def reset_img(self) -> None:
         """Reset the original image tensor to empty state."""
-        self.img = torch.tensor([])
+        pass
 
     def reset_tensor(self) -> None:
         """Reset the processed image tensor to empty state."""
-        self.tensor = torch.tensor([])
+        pass
 
     def reset_face_tensors(self) -> None:
         """Reset the face tensors to empty state."""
-        for i in range(0, len(self.faces)):
-            self.faces[i].tensor = torch.tensor([])
+        pass
 
     def reset_face_pred_tensors(self) -> None:
         """Reset the face prediction tensors to empty state."""
-        for i in range(0, len(self.faces)):
-            for key in self.faces[i].preds:
-                self.faces[i].preds[key].logits = torch.tensor([])
-                self.faces[i].preds[key].other = {}
+        pass
 
     def reset_det_tensors(self) -> None:
         """Reset the detection object to empty state."""
-        self.det = Detection()
+        pass
 
     @Timer(
         "ImageData.reset_faces", "{name}: {milliseconds:.2f} ms", logger=logger.debug
     )
     def reset_tensors(self) -> None:
         """Reset the tensors to empty state."""
-        self.reset_img()
-        self.reset_tensor()
-        self.reset_face_tensors()
-        self.reset_face_pred_tensors()
-        self.reset_det_tensors()
+        pass
 
     def set_dims(self) -> None:
         """Set the dimensions attribute from the tensor attribute."""
-        self.dims.height = self.tensor.shape[2]
-        self.dims.width = self.tensor.shape[3]
+        pass
 
     def aggregate_loc_tensor(self) -> torch.Tensor:
         """Aggregates the location tensor from all faces.
@@ -230,17 +196,7 @@ class ImageData:
         Returns:
             torch.Tensor: Aggregated location tensor for drawing purposes.
         """
-        loc_tensor = torch.zeros((len(self.faces), 4), dtype=torch.float32)
-        for i in range(0, len(self.faces)):
-            loc_tensor[i] = torch.tensor(
-                [
-                    self.faces[i].loc.x1,
-                    self.faces[i].loc.y1,
-                    self.faces[i].loc.x2,
-                    self.faces[i].loc.y2,
-                ]
-            )
-        return loc_tensor
+        pass
 
 
 @dataclass

@@ -41,17 +41,7 @@ class BoxDrawer(BaseUtilizer):
         Returns:
             ImageData: ImageData object containing the image tensor with face boxes.
         """
-        loc_tensor = data.aggregate_loc_tensor()
-        labels = [str(face.indx) for face in data.faces]
-        data.img = torchvision.utils.draw_bounding_boxes(
-            image=data.img,
-            boxes=loc_tensor,
-            labels=labels,
-            colors=self.color,
-            width=self.line_width,
-        )
-
-        return data
+        pass
 
 
 class LandmarkDrawerTorch(BaseUtilizer):
@@ -86,9 +76,7 @@ class LandmarkDrawerTorch(BaseUtilizer):
         Returns:
             ImageData: ImageData object containing the image tensor with 3D face landmarks.
         """
-        data = self._draw_landmarks(data)
-
-        return data
+        pass
 
     def _draw_landmarks(self, data: ImageData) -> ImageData:
         """Draws 3D face landmarks to the image tensor.
@@ -99,20 +87,4 @@ class LandmarkDrawerTorch(BaseUtilizer):
         Returns:
             (ImageData): ImageData object containing the image tensor with 3D face landmarks.
         """
-
-        if len(data.faces) > 0:
-            pts = [face.preds["align"].other["lmk3d"].cpu() for face in data.faces]
-
-            img_in = data.img.clone()
-            pts = torch.stack(pts)
-            pts = torch.swapaxes(pts, 2, 1)
-
-            img_out = torchvision.utils.draw_keypoints(
-                img_in,
-                pts,
-                colors=self.color,
-                radius=self.width,
-            )
-            data.img = img_out
-
-        return data
+        pass

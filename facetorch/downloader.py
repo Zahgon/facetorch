@@ -22,9 +22,7 @@ class DownloaderGDrive(base.BaseDownloader):
     @Timer("DownloaderGDrive.run", "{name}: {milliseconds:.2f} ms", logger=logger.debug)
     def run(self):
         """Downloads a file from Google Drive."""
-        os.makedirs(os.path.dirname(self.path_local), exist_ok=True)
-        url = f"https://drive.google.com/uc?&id={self.file_id}&confirm=t"
-        gdown.download(url, output=self.path_local, quiet=False)
+        pass
 
 
 class DownloaderHuggingFace(base.BaseDownloader):
@@ -65,24 +63,4 @@ class DownloaderHuggingFace(base.BaseDownloader):
 
         If the download fails, an informative error message is printed.
         """
-        try:
-            os.makedirs(os.path.dirname(self.path_local), exist_ok=True)
-
-            # Download the file from HuggingFace Hub
-            downloaded_path = hf_hub_download(
-                repo_id=self.repo_id,
-                filename=self.filename,
-                local_dir=os.path.dirname(self.path_local),
-            )
-
-            # Ensure the file is at the exact path specified in path_local
-            if downloaded_path != self.path_local:
-                # If HF Hub downloaded to a different path, move/rename it
-                if os.path.exists(self.path_local):
-                    os.remove(self.path_local)
-                os.rename(downloaded_path, self.path_local)
-
-            logger.info(f"Successfully downloaded {self.filename} from {self.repo_id}")
-        except Exception as e:
-            logger.error(f"Error downloading from HuggingFace Hub: {e}")
-            raise
+        pass

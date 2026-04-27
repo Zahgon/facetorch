@@ -7,10 +7,7 @@ from pythonjsonlogger import jsonlogger
 
 class CustomJsonFormatter(jsonlogger.JsonFormatter):
     def add_fields(self, log_record, record, message_dict):
-        super().add_fields(log_record, record, message_dict)
-        # Remove taskName field if it exists and is None
-        if "taskName" in log_record and log_record["taskName"] is None:
-            del log_record["taskName"]
+        pass
 
 
 class LoggerJsonFile:
@@ -43,19 +40,4 @@ class LoggerJsonFile:
 
     def configure(self):
         """Configures the logger."""
-        if self.logger.level == 0 or self.level < self.logger.level:
-            self.logger.setLevel(self.level)
-
-        if len(self.logger.handlers) == 0:
-            json_handler = logging.StreamHandler()
-            formatter = CustomJsonFormatter(fmt=self.json_format)
-            json_handler.setFormatter(formatter)
-            self.logger.addHandler(json_handler)
-
-            if self.path_file is not None:
-                os.makedirs(os.path.dirname(self.path_file), exist_ok=True)
-                path_file_handler = logging.FileHandler(self.path_file, mode="w")
-                path_file_handler.setLevel(self.level)
-                self.logger.addHandler(path_file_handler)
-
-        self.logger.propagate = False
+        pass

@@ -42,26 +42,15 @@ class Mlp(nn.Module):
         self.drop = nn.Dropout(drop)
 
     def forward(self, x):
-        x = self.fc1(x)
-        x = self.act(x)
-        x = self.drop(x)
-        x = self.fc2(x)
-        x = self.drop(x)
-        return x
+        pass
 
 
 def window_partition(x, window_size):
-    B, H, W, C = x.shape
-    x = x.view(B, H // window_size, window_size, W // window_size, window_size, C)
-    windows = x.permute(0, 1, 3, 2, 4, 5).contiguous().view(-1, window_size, window_size, C)
-    return windows
+    pass
 
 
 def window_reverse(windows, window_size, H, W):
-    B = int(windows.shape[0] / (H * W / window_size / window_size))
-    x = windows.view(B, H // window_size, W // window_size, window_size, window_size, -1)
-    x = x.permute(0, 1, 3, 2, 4, 5).contiguous().view(B, H, W, -1)
-    return x
+    pass
 
 
 class WindowAttention(nn.Module):
@@ -93,27 +82,7 @@ class WindowAttention(nn.Module):
         self.softmax = nn.Softmax(dim=-1)
 
     def forward(self, x, mask=None):
-        B_, N, C = x.shape
-        qkv = self.qkv(x).reshape(B_, N, 3, self.num_heads, C // self.num_heads).permute(2, 0, 3, 1, 4)
-        q, k, v = qkv[0], qkv[1], qkv[2]
-        q = q * self.scale
-        attn = (q @ k.transpose(-2, -1))
-        relative_position_bias = self.relative_position_bias_table[self.relative_position_index.view(-1)].view(
-            self.window_size[0] * self.window_size[1], self.window_size[0] * self.window_size[1], -1)
-        relative_position_bias = relative_position_bias.permute(2, 0, 1).contiguous()
-        attn = attn + relative_position_bias.unsqueeze(0)
-        if mask is not None:
-            nW = mask.shape[0]
-            attn = attn.view(B_ // nW, nW, self.num_heads, N, N) + mask.unsqueeze(1).unsqueeze(0)
-            attn = attn.view(-1, self.num_heads, N, N)
-            attn = self.softmax(attn)
-        else:
-            attn = self.softmax(attn)
-        attn = self.attn_drop(attn)
-        x = (attn @ v).transpose(1, 2).reshape(B_, N, C)
-        x = self.proj(x)
-        x = self.proj_drop(x)
-        return x
+        pass
 
 
 class SwinTransformerBlock(nn.Module):
@@ -162,30 +131,7 @@ class SwinTransformerBlock(nn.Module):
         self.register_buffer("attn_mask", attn_mask)
 
     def forward(self, x):
-        H, W = self.input_resolution
-        B, L, C = x.shape
-        assert L == H * W, "input feature has wrong size"
-        shortcut = x
-        x = self.norm1(x)
-        x = x.view(B, H, W, C)
-        if self.shift_size > 0:
-            shifted_x = torch.roll(x, shifts=(-self.shift_size, -self.shift_size), dims=(1, 2))
-        else:
-            shifted_x = x
-        x_windows = window_partition(shifted_x, self.window_size)
-        x_windows = x_windows.view(-1, self.window_size * self.window_size, C)
-        attn_windows = self.attn(x_windows, mask=self.attn_mask)
-        attn_windows = attn_windows.view(-1, self.window_size, self.window_size, C)
-        if self.shift_size > 0:
-            shifted_x = window_reverse(attn_windows, self.window_size, H, W)
-            x = torch.roll(shifted_x, shifts=(self.shift_size, self.shift_size), dims=(1, 2))
-        else:
-            shifted_x = window_reverse(attn_windows, self.window_size, H, W)
-            x = shifted_x
-        x = x.view(B, H * W, C)
-        x = shortcut + self.drop_path(x)
-        x = x + self.drop_path(self.mlp(self.norm2(x)))
-        return x
+        pass
 
 
 class PatchMerging(nn.Module):
@@ -197,20 +143,7 @@ class PatchMerging(nn.Module):
         self.norm = norm_layer(4 * dim)
 
     def forward(self, x):
-        H, W = self.input_resolution
-        B, L, C = x.shape
-        assert L == H * W, "input feature has wrong size"
-        assert H % 2 == 0 and W % 2 == 0, f"x size ({H}*{W}) are not even."
-        x = x.view(B, H, W, C)
-        x0 = x[:, 0::2, 0::2, :]
-        x1 = x[:, 1::2, 0::2, :]
-        x2 = x[:, 0::2, 1::2, :]
-        x3 = x[:, 1::2, 1::2, :]
-        x = torch.cat([x0, x1, x2, x3], -1)
-        x = x.view(B, -1, 4 * C)
-        x = self.norm(x)
-        x = self.reduction(x)
-        return x
+        pass
 
 
 class BasicLayer(nn.Module):
@@ -238,14 +171,7 @@ class BasicLayer(nn.Module):
             self.downsample = None
 
     def forward(self, x):
-        for blk in self.blocks:
-            if self.use_checkpoint:
-                x = checkpoint.checkpoint(blk, x)
-            else:
-                x = blk(x)
-        if self.downsample is not None:
-            x = self.downsample(x)
-        return x
+        pass
 
 
 class PatchEmbed(nn.Module):
@@ -267,13 +193,7 @@ class PatchEmbed(nn.Module):
             self.norm = None
 
     def forward(self, x):
-        B, C, H, W = x.shape
-        assert H == self.img_size[0] and W == self.img_size[1], \
-            f"Input image size ({H}*{W}) doesn't match model ({self.img_size[0]}*{self.img_size[1]})."
-        x = self.proj(x).flatten(2).transpose(1, 2)
-        if self.norm is not None:
-            x = self.norm(x)
-        return x
+        pass
 
 
 class SwinTransformerBackbone(nn.Module):
@@ -329,23 +249,10 @@ class SwinTransformerBackbone(nn.Module):
         self.apply(self._init_weights)
 
     def _init_weights(self, m):
-        if isinstance(m, nn.Linear):
-            trunc_normal_(m.weight, std=.02)
-            if isinstance(m, nn.Linear) and m.bias is not None:
-                nn.init.constant_(m.bias, 0)
-        elif isinstance(m, nn.LayerNorm):
-            nn.init.constant_(m.bias, 0)
-            nn.init.constant_(m.weight, 1.0)
+        pass
 
     def forward(self, x):
-        x = self.patch_embed(x)
-        if self.ape:
-            x = x + self.absolute_pos_embed
-        x = self.pos_drop(x)
-        for layer in self.layers:
-            x = layer(x)
-        x = self.norm(x)  # (B, L, C)
-        return x
+        pass
 
 
 # =============================================================================
@@ -354,8 +261,7 @@ class SwinTransformerBackbone(nn.Module):
 
 
 def _bn_init(bn):
-    bn.weight.data.fill_(1)
-    bn.bias.data.zero_()
+    pass
 
 
 class LinearBlock(nn.Module):
@@ -371,19 +277,11 @@ class LinearBlock(nn.Module):
         self.bn.bias.data.zero_()
 
     def forward(self, x):
-        x = self.drop(x)
-        x = self.fc(x).permute(0, 2, 1)
-        x = self.relu(self.bn(x)).permute(0, 2, 1)
-        return x
+        pass
 
 
 def _normalize_digraph(A: torch.Tensor) -> torch.Tensor:
-    b, n, _ = A.shape
-    node_degrees = A.detach().sum(dim=-1)
-    degs_inv_sqrt = node_degrees ** -0.5
-    norm_degs_matrix = torch.eye(n, device=A.device, dtype=A.dtype)
-    norm_degs_matrix = norm_degs_matrix.view(1, n, n) * degs_inv_sqrt.view(b, n, 1)
-    return torch.bmm(torch.bmm(norm_degs_matrix, A), norm_degs_matrix)
+    pass
 
 
 class GNN(nn.Module):
@@ -401,14 +299,7 @@ class GNN(nn.Module):
         _bn_init(self.bnv)
 
     def forward(self, x):
-        b, n, c = x.shape
-        si = x.detach()
-        si = torch.einsum('b i j , b j k -> b i k', si, si.transpose(1, 2))
-        threshold = si.topk(k=self.neighbor_num, dim=-1, largest=True)[0][:, :, -1].view(b, n, 1)
-        adj = (si >= threshold).float()
-        A = _normalize_digraph(adj)
-        aggregate = torch.einsum('b i j, b j k->b i k', A, self.V(x))
-        return self.relu(x + self.bnv(aggregate + self.U(x)))
+        pass
 
 
 class AUHead(nn.Module):
@@ -428,21 +319,7 @@ class AUHead(nn.Module):
         nn.init.xavier_uniform_(self.sub_sc)
 
     def forward(self, x):
-        f_u = [layer(x).unsqueeze(1) for layer in self.main_class_linears]
-        f_u = torch.cat(f_u, dim=1)
-        f_v = f_u.mean(dim=-2)
-        f_v = self.gnn(f_v)
-        b, n, c = f_v.shape
-        main_sc = F.normalize(self.relu(self.main_sc), p=2, dim=-1)
-        main_cl = (F.normalize(f_v, p=2, dim=-1) * main_sc.view(1, n, c)).sum(dim=-1)
-        sub_cl = []
-        for i, index in enumerate(self.sub_list):
-            main_au = F.normalize(f_v[:, index], p=2, dim=-1)
-            sc_l = F.normalize(self.relu(self.sub_sc[2 * i]), p=2, dim=-1)
-            sc_r = F.normalize(self.relu(self.sub_sc[2 * i + 1]), p=2, dim=-1)
-            sub_cl.append((main_au * sc_l.view(1, c)).sum(dim=-1, keepdim=True))
-            sub_cl.append((main_au * sc_r.view(1, c)).sum(dim=-1, keepdim=True))
-        return torch.cat([main_cl, torch.cat(sub_cl, dim=-1)], dim=-1)
+        pass
 
 
 # =============================================================================
@@ -469,6 +346,4 @@ class OpenGraphAU(nn.Module):
         self.head = AUHead(out_channels, num_main_classes, num_sub_classes)
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
-        x = self.backbone(x)
-        x = self.global_linear(x)
-        return self.head(x)
+        pass

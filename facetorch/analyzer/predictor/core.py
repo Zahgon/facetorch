@@ -51,8 +51,4 @@ class FacePredictor(BaseModel):
         Returns:
             (List[Prediction]): List of Prediction data objects. One for each face in the batch.
         """
-        faces = self.preprocessor.run(faces)
-        preds = self.inference(faces)
-        preds_list = self.postprocessor.run(preds)
-
-        return preds_list
+        pass

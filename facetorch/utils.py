@@ -29,8 +29,4 @@ def fix_transform_list_attr(
     Returns:
         torchvision.transforms.Compose: Fixed transform.
     """
-    for transform_x in transform.transforms:
-        for key, value in transform_x.__dict__.items():
-            if isinstance(value, omegaconf.listconfig.ListConfig):
-                transform_x.__dict__[key] = list(value)
-    return transform
+    pass

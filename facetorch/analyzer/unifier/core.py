@@ -34,7 +34,4 @@ class FaceUnifier(BaseProcessor):
         Returns:
             ImageData: ImageData object containing the unified face tensors normalized between 0 and 1.
         """
-        for indx, face in enumerate(data.faces):
-            data.faces[indx].tensor = self.transform(face.tensor)
-
-        return data
+        pass

@@ -55,17 +55,7 @@ class BasePredPostProcessor(BaseProcessor):
             List[Prediction]: List of predictions.
 
         """
-        assert (
-            len(indices) == preds.shape[0]
-        ), "Predictions and indices must have the same length."
-
-        pred_labels = [self.labels[indx] for indx in indices]
-
-        pred_list = []
-        for i, label in enumerate(pred_labels):
-            pred = Prediction(label, preds[i])
-            pred_list.append(pred)
-        return pred_list
+        pass
 
     @abstractmethod
     def run(self, preds: Union[torch.Tensor, Tuple[torch.Tensor]]) -> List[Prediction]:
@@ -112,13 +102,7 @@ class PostArgMax(BasePredPostProcessor):
         Returns:
             List[Prediction]: List of prediction data structures containing the predicted labels and confidence scores for each face in the batch.
         """
-        if isinstance(preds, tuple):
-            preds = preds[0]
-
-        indices = torch.argmax(preds, dim=self.dim).cpu().numpy().tolist()
-        pred_list = self.create_pred_list(preds, indices)
-
-        return pred_list
+        pass
 
 
 class PostSigmoidBinary(BasePredPostProcessor):
@@ -159,16 +143,7 @@ class PostSigmoidBinary(BasePredPostProcessor):
         Returns:
             List[Prediction]: List of prediction data structures containing the predicted labels and confidence scores for each face in the batch.
         """
-        if isinstance(preds, tuple):
-            preds = preds[0]
-
-        preds = torch.sigmoid(preds.squeeze(1))
-        preds_thresh = preds.where(preds >= self.threshold, torch.zeros_like(preds))
-        indices = torch.round(preds_thresh)
-        indices = indices.cpu().numpy().astype(int).tolist()
-        pred_list = self.create_pred_list(preds, indices)
-
-        return pred_list
+        pass
 
 
 class PostEmbedder(BasePredPostProcessor):
@@ -199,13 +174,7 @@ class PostEmbedder(BasePredPostProcessor):
         Returns:
             List[Prediction]: List of prediction data structures containing the predicted embeddings.
         """
-        if isinstance(preds, tuple):
-            preds = preds[0]
-
-        indices = [0] * preds.shape[0]
-        pred_list = self.create_pred_list(preds, indices)
-
-        return pred_list
+        pass
 
 
 class PostMultiLabel(BasePredPostProcessor):
@@ -242,24 +211,7 @@ class PostMultiLabel(BasePredPostProcessor):
         Returns:
             List[Prediction]: List of prediction data structures containing the most prevailing label, confidence scores, and multiple labels for each face.
         """
-        if isinstance(preds, tuple):
-            preds = preds[0]
-
-        indices = torch.argmax(preds, dim=self.dim).cpu().numpy().tolist()
-
-        pred_list = []
-        for i in range(preds.shape[0]):
-            preds_sample = preds[i]
-            label_filter = (preds_sample > self.threshold).cpu().numpy().tolist()
-            labels_true = list(compress(self.labels, label_filter))
-            pred = Prediction(
-                label=self.labels[indices[i]],
-                logits=preds_sample,
-                other={"multi": labels_true},
-            )
-            pred_list.append(pred)
-
-        return pred_list
+        pass
 
 
 class PostLabelConfidencePairs(BasePredPostProcessor):
@@ -300,22 +252,4 @@ class PostLabelConfidencePairs(BasePredPostProcessor):
         Returns:
             List[Prediction]: List of prediction data structures containing the logits and label logit pairs.
         """
-        if isinstance(preds, tuple):
-            preds = preds[0]
-
-        pred_list = []
-        for i in range(preds.shape[0]):
-            preds_sample = preds[i]
-            preds_sample_list = preds_sample.cpu().numpy().tolist()
-            other_labels = {
-                label: preds_sample_list[j] + self.offsets[j]
-                for j, label in enumerate(self.labels)
-            }
-            pred = Prediction(
-                label="other",
-                logits=preds_sample,
-                other=other_labels,
-            )
-            pred_list.append(pred)
-
-        return pred_list
+        pass

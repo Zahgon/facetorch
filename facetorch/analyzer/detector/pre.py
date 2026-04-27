@@ -89,12 +89,4 @@ class DetectorPreProcessor(BaseDetPreProcessor):
         Returns:
             ImageData: ImageData object containing the preprocessed image tensor.
         """
-        if data.tensor.device != self.device:
-            data.tensor = data.tensor.to(self.device)
-
-        data.tensor = self.transform(data.tensor)
-
-        if self.reverse_colors:
-            data.tensor = rgb2bgr(data.tensor)
-
-        return data
+        pass

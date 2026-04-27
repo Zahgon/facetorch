@@ -46,8 +46,4 @@ class FaceDetector(BaseModel):
         Returns:
             ImageData: Image data object with Detection tensors and detected Face objects.
         """
-        data = self.preprocessor.run(data)
-        logits = self.inference(data.tensor)
-        data = self.postprocessor.run(data, logits)
-
-        return data
+        pass

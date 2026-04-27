@@ -83,10 +83,4 @@ class PredictorPreProcessor(BasePredPreProcessor):
         Returns:
             torch.Tensor: Batch of preprocessed face tensors.
         """
-        if faces.device != self.device:
-            faces = faces.to(self.device)
-
-        faces = self.transform(faces)
-        if self.reverse_colors:
-            faces = rgb2bgr(faces)
-        return faces
+        pass

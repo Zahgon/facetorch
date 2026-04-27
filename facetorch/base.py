@@ -51,9 +51,7 @@ class BaseProcessor(object, metaclass=ABCMeta):
 
     def optimize(self):
         """Optimizes the transform using torch.jit and deploys it to the device."""
-        if self.transform is not None:
-            self.transform = script_transform(self.transform)
-            self.transform = self.transform.to(self.device)
+        pass
 
     @abstractmethod
     def run(self):
@@ -108,23 +106,7 @@ class BaseReader(BaseProcessor):
             tensor (torch.Tensor): Tensor of a single image with RGB values between 0-255 and shape (channels, height, width).
             fix_img_size (bool): Whether to resize the image to a fixed size. If False, the size_portrait and size_landscape are ignored. Default is False.
         """
-
-        data = ImageData(path_input=None)
-        data.tensor = copy.deepcopy(tensor)
-
-        if tensor.dim() == 3:
-            data.tensor = data.tensor.unsqueeze(0)
-
-        data.tensor = data.tensor.to(self.device)
-
-        if fix_img_size:
-            data.tensor = self.transform(data.tensor)
-
-        data.img = data.tensor.squeeze(0).cpu()
-        data.tensor = data.tensor.type(torch.float32)
-        data.set_dims()
-
-        return data
+        pass
 
 
 class BaseDownloader(object, metaclass=ABCMeta):
@@ -206,35 +188,11 @@ class BaseModel(object, metaclass=ABCMeta):
         Returns:
             Union[torch.jit.ScriptModule, torch.jit.TracedModule, torch.nn.Module]: Loaded model.
         """
-        if not os.path.exists(self.path_local):
-            dir_local = os.path.dirname(self.path_local)
-            os.makedirs(dir_local, exist_ok=True)
-            self.downloader.run()
-
-        if self.native_model_class is not None:
-            model = self._load_native_model()
-        else:
-            model = torch.jit.load(self.path_local, map_location=self.device)
-
-        model.eval()
-        return model
+        pass
 
     def _load_native_model(self) -> torch.nn.Module:
         """Loads a native PyTorch model using the state_dict from the TorchScript file."""
-        import importlib
-
-        module_path, class_name = self.native_model_class.rsplit(".", 1)
-        module = importlib.import_module(module_path)
-        model_class = getattr(module, class_name)
-
-        ts_model = torch.jit.load(self.path_local, map_location="cpu")
-        state_dict = ts_model.state_dict()
-
-        model = model_class()
-        model.load_state_dict(state_dict, strict=True)
-        model.to(self.device)
-
-        return model
+        pass
 
     @Timer("BaseModel.inference", "{name}: {milliseconds:.2f} ms", logger=logger.debug)
     def inference(
@@ -248,13 +206,7 @@ class BaseModel(object, metaclass=ABCMeta):
         Returns:
             Union[torch.Tensor, Tuple[torch.Tensor]]: Output tensor or tuple of tensors.
         """
-        with torch.no_grad():
-            if tensor.device != self.device:
-                tensor = tensor.to(self.device)
-
-            logits = self.model(tensor)
-
-        return logits
+        pass
 
     @abstractmethod
     def run(self):
